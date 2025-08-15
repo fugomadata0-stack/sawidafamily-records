@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAWIDA FAMILY REPORT YA MICHANGO — Firestore</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{ --bg:#0a0f1e; --bg2:#0b1224; --text:#e6f0ff; --muted:#a6b4c8; --border:#d1d5db; --tza-g:#22c55e; --tza-y:#fbbf24; --tza-b:#3b82f6; --tza-k:#000000; --grad-1:linear-gradient(135deg,#1e293b,#0ea5e9); --grad-5:linear-gradient(135deg,#0b132b,#06b6d4); }
+    *{box-sizing:border-box} html,body{height:100%}
+    body{ margin:0; font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Helvetica Neue',Arial,sans-serif; background: radial-gradient(1200px 600px at 10% 0%, var(--bg), var(--bg2) 80%); color:var(--text); letter-spacing:.3px; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; text-transform:uppercase }
+    .app{padding:16px; max-width:1600px; margin:auto}
+    .header{display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:stretch}
+    @media (max-width: 900px){ .header{grid-template-columns:1fr} }
+    .title-card{border:3px double var(--border); border-radius:16px; padding:16px; position:relative; overflow:hidden; background:var(--grad-1)}
+    h1{margin:0 0 6px 0; font-size:28px; font-weight:800; letter-spacing:.8px; text-align:center}
+    .meta{font-size:13px; color:var(--muted); display:flex; flex-wrap:wrap; gap:16px; justify-content:center}
+    .meta strong{color:var(--text)}
+    .loves{margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; justify-content:center}
+    .love{width:32px; height:32px; display:grid; place-items:center; border-radius:8px; box-shadow:0 6px 20px rgba(0,0,0,.25)}
+    .summary{border:3px double var(--border); border-radius:16px; padding:16px; background:var(--grad-5)}
+    .summary h2{margin:0 0 12px 0; font-size:20px; text-align:center}
+    .summary .grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px} @media (max-width: 900px){ .summary .grid{grid-template-columns:1fr} }
+    .card{border:3px double var(--border); background:rgba(0,0,0,.35); border-radius:12px; padding:16px; position:relative; overflow:hidden}
+    .card:nth-child(4n+1){background:linear-gradient(135deg, rgba(34,197,94,.25), rgba(34,197,94,.05))}
+    .card:nth-child(4n+2){background:linear-gradient(135deg, rgba(59,130,246,.25), rgba(59,130,246,.05))}
+    .card:nth-child(4n+3){background:linear-gradient(135deg, rgba(251,191,36,.25), rgba(251,191,36,.05))}
+    .card:nth-child(4n+4){background:linear-gradient(135deg, rgba(139,92,246,.25), rgba(139,92,246,.05))}
+    .card label{display:block; font-size:13px; color:#ecfeff; margin-bottom:8px; text-align:center}
+    .row{display:grid; grid-template-columns:1.1fr 1.3fr; gap:12px} @media (max-width: 480px){ .row{grid-template-columns:1fr} }
+    select, input[type="number"], input[type="text"]{ width:100%; padding:14px; border-radius:12px; border:3px double var(--border); background:#0f1a2e; color:var(--text); outline:none; font-size:16px; text-align:center }
+    .tsh{font-weight:800}
+    .controls{display:flex; gap:12px; align-items:center; margin:16px 0 10px 0; flex-wrap:wrap}
+    .chip{font-size:12px; border:3px double var(--border); border-radius:999px; padding:8px 12px; background:#0d1425}
+    .save-btn{margin-left:auto} @media (max-width: 700px){ .save-btn{margin-left:0; width:100%} }
+    button{cursor:pointer; border:3px double var(--border); background:linear-gradient(135deg,var(--tza-b),var(--tza-g)); color:#001822; font-weight:800; padding:10px 16px; border-radius:12px; box-shadow:0 6px 20px rgba(14,165,233,.25);} button:active{transform:translateY(1px)}
+    .table-wrap{overflow:auto}
+    table{width:100%; border-collapse:separate; border-spacing:0; background:rgba(255,255,255,.03); border:3px double var(--border); border-radius:16px; overflow:hidden}
+    thead th{position:sticky; top:0; z-index:2; font-size:12px; color:#f1f5f9; text-align:center}
+    th,td{padding:8px; font-size:12px; text-align:center; border-right:3px double var(--border); border-bottom:3px double var(--border)}
+    thead th:last-child, tbody td:last-child{border-right:0}
+    tbody tr:last-child td{border-bottom:0}
+    td input.mon{width:clamp(96px, 14vw, 140px); padding:10px 12px; font-size:14px; border:3px double var(--border); background:#0f1a2e; color:#fff; text-align:center; border-radius:10px}
+    @media (max-width: 480px){ td input.mon{width:110px} }
+    td.name{min-width:280px} td.phone{min-width:170px} td.status{font-weight:900}
+    .thanks{color:#60a5fa} .owed{color:#f87171}
+    tfoot td{font-weight:900; background:#0c1426; position:sticky; bottom:-1px; border-top:6px solid #ffffff}
+    thead th:nth-child(1), tbody td:nth-child(1){background:rgba(34,197,94,.10)} thead th:nth-child(2), tbody td:nth-child(2){background:rgba(251,191,36,.10)} thead th:nth-child(3), tbody td:nth-child(3){background:rgba(0,0,0,.25)} thead th:nth-child(4), tbody td:nth-child(4){background:rgba(59,130,246,.12)} thead th:nth-child(5), tbody td:nth-child(5){background:rgba(34,197,94,.10)} thead th:nth-child(6), tbody td:nth-child(6){background:rgba(251,191,36,.10)} thead th:nth-child(7), tbody td:nth-child(7){background:rgba(0,0,0,.25)} thead th:nth-child(8), tbody td:nth-child(8){background:rgba(59,130,246,.12)} thead th:nth-child(9), tbody td:nth-child(9){background:rgba(34,197,94,.10)} thead th:nth-child(10), tbody td:nth-child(10){background:rgba(251,191,36,.10)} thead th:nth-child(11), tbody td:nth-child(11){background:rgba(0,0,0,.25)} thead th:nth-child(12), tbody td:nth-child(12){background:rgba(59,130,246,.12)} thead th:nth-child(13), tbody td:nth-child(13){background:rgba(34,197,94,.10)} thead th:nth-child(14), tbody td:nth-child(14){background:rgba(251,191,36,.10)} thead th:nth-child(15), tbody td:nth-child(15){background:rgba(0,0,0,.25)} thead th:nth-child(16), tbody td:nth-child(16){background:rgba(59,130,246,.12)} thead th:nth-child(17), tbody td:nth-child(17){background:rgba(34,197,94,.10)} thead th:nth-child(18), tbody td:nth-child(18){background:rgba(251,191,36,.10)}
+    .footer{margin:18px 0 6px 0; text-align:center; color:var(--muted)} .footer .emojis{margin-top:8px; font-size:22px}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="title-card" id="titleCard">
+        <h1>SAWIDA FAMILY REPORT YA MICHANGO</h1>
+        <div class="meta">
+          <div><strong>CREATED BY:</strong> MWALIMU FUGO — SIMU: 0624683622</div>
+          <div><strong>ENTERED BY:</strong> JESCALINA</div>
+        </div>
+        <div class="loves" aria-label="love-icons">
+          <div class="love">❤️</div><div class="love">💙</div><div class="love">💚</div><div class="love">💛</div><div class="love">💜</div>
+        </div>
+      </div>
+      <div class="summary">
+        <h2>SUMMARY REPORT</h2>
+        <div class="grid" id="summaryGrid">
+          <div class="card"><label>IDADI YA WANACHAMA</label><div class="row"><select data-sum="wanachama-month"></select><input type="number" min="0" step="1" placeholder="IDADI" data-sum="wanachama-count" /></div></div>
+          <div class="card"><label>IDADI YA WANACHAMA HAI</label><div class="row"><select data-sum="hai-month"></select><input type="number" min="0" step="1" placeholder="IDADI" data-sum="hai-count" /></div></div>
+          <div class="card"><label>IDADI WALIOCHANGIA</label><div class="row"><select data-sum="walio-month"></select><input type="number" min="0" step="1" placeholder="IDADI" data-sum="walio-count" /></div></div>
+          <div class="card"><label>IDADI WASIOCHANGIA</label><div class="row"><select data-sum="wasio-month"></select><input type="number" min="0" step="1" placeholder="IDADI" data-sum="wasio-count" /></div></div>
+          <div class="card"><label>KIASI KILICHOPATIKANA (TSH = WALIO * 5,000)</label><div class="row"><select data-sum="kiasi-month"></select><input class="tsh" type="text" inputmode="numeric" placeholder="TSH" data-sum="kiasi-tsh" readonly /></div></div>
+          <div class="card"><label>FEDHA WASIOCHANGIA (TSH = WASIO * 5,000)</label><div class="row"><select data-sum="fedha-month"></select><input class="tsh" type="text" inputmode="numeric" placeholder="TSH" data-sum="fedha-tsh" readonly /></div></div>
+          <div class="card"><label>KIINGILIO</label><div class="row"><select data-sum="kiingilio-month"></select><input class="tsh" type="number" min="0" step="1" placeholder="TSH" data-sum="kiingilio-tsh" /></div></div>
+          <div class="card"><label>MICHANGO YA NYUMA</label><div class="row"><select data-sum="nyuma-month"></select><input class="tsh" type="number" min="0" step="1" placeholder="TSH" data-sum="nyuma-tsh" /></div></div>
+          <div class="card"><label>ADHABU / FAINI</label><div class="row"><select data-sum="adhabu-month"></select><input class="tsh" type="number" min="0" step="1" placeholder="TSH" data-sum="adhabu-tsh" /></div></div>
+          <div class="card"><label>FULL BALANCE (AUTO)</label><div class="row"><select data-sum="full-month"></select><input class="tsh" type="text" inputmode="numeric" placeholder="TSH" data-sum="full-tsh" readonly /></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="chip">MWEZI WA STATUS:</div>
+      <select id="currentMonth"></select>
+      <div class="chip">KIASI CHA KAWAIDA KWA MWEZI: <strong>5,000 TSH</strong></div>
+      <div class="chip">FAINI YA KILA MWEZI USIOLIPWA: <strong>10,000 TSH</strong></div>
+      <button class="save-btn" id="saveAll">SAVE ALL DATA</button>
+    </div>
+
+    <div class="table-wrap">
+      <table id="dataTable">
+        <thead>
+          <tr>
+            <th>S/N</th><th>JINA LA MWANACHAMA</th><th>SIMU</th>
+            <th>JAN</th><th>FEB</th><th>MAR</th><th>APR</th><th>MAY</th><th>JUN</th><th>JUL</th><th>AUG</th><th>SEP</th><th>OCT</th><th>NOV</th><th>DEC</th>
+            <th>FAINI</th><th>DENI DAIWA</th><th>STATUS</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+        <tfoot>
+          <tr id="totalsRow">
+            <td colspan="3" style="text-align:right">TOTAL (TSH)</td>
+            <td data-total="0">0</td><td data-total="1">0</td><td data-total="2">0</td><td data-total="3">0</td><td data-total="4">0</td><td data-total="5">0</td><td data-total="6">0</td><td data-total="7">0</td><td data-total="8">0</td><td data-total="9">0</td><td data-total="10">0</td><td data-total="11">0</td>
+            <td>-</td><td>-</td><td>-</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="footer">
+      KARIBU SANA KATIKA MFUMO WETU WA MAPATO NA MATUMIZI — BY MR FUGO
+      <div class="emojis">🤝 🤗 🙌 🤝</div>
+    </div>
+  </div>
+
+  <!-- JS ya app (ES module) -->
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
